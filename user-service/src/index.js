@@ -4,9 +4,12 @@ const helmet = require("helmet");
 
 const config = require("./configs");
 const logger = require("./configs/logger");
+const PrismaDB = require("./configs/prisma");
+const RedisClient = require("./configs/redis");
 const corsMiddleware = require("./middlewares/cors.middleware");
 const reqLogger = require("./middlewares/req.middleware");
 const errorHandler = require("./middlewares/error.middleware");
+const routes = require("./routes");
 
 const app = express();
 const PORT = config.PORT;
@@ -27,11 +30,16 @@ app.get("/health", (req, res) => {
   res.status(200).json({ message: "ok" });
 });
 
+app.use("/api/v1", routes);
+
 // Error handling middleware (must be registered after routes)
 app.use(errorHandler);
 
 const startServer = async () => {
   try {
+    RedisClient.getInstance();
+    await PrismaDB.connect();
+
     const server = app.listen(PORT, () => {
       logger.info(`user-service running on port ${PORT}`);
     });

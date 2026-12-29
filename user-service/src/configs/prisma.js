@@ -1,11 +1,9 @@
-const { PrismaClient } = require("@prisma/client");
-const { PrismaPg } = require("@prisma/adapter-pg");
-
 const config = require("./index");
 const logger = require("./logger");
+const contractJson = require("../generated/contract.json");
 
 /**
- * Singleton wrapper around PrismaClient using the PostgreSQL driver adapter (Prisma v7/v8+).
+ * Singleton wrapper around the Prisma 8 Postgres client (@prisma/orm-postgres).
  */
 class PrismaDB {
   static instance = null;
@@ -13,42 +11,48 @@ class PrismaDB {
 
   constructor() {}
 
-  static getInstance() {
+  static async init() {
     if (!PrismaDB.instance) {
-      const adapter = new PrismaPg({
-        connectionString: config.DATABASE_URL,
-      });
+      const { default: postgres } = await import("@prisma/orm-postgres/runtime");
+      const { contractFromJson } = await import("@prisma/orm-postgres/static");
 
-      PrismaDB.instance = new PrismaClient({
-        adapter,
-        log:
-          config.NODE_ENV === "development"
-            ? ["query", "warn", "error"]
-            : ["warn", "error"],
+      const contract = contractFromJson(contractJson);
+      PrismaDB.instance = postgres({
+        contract,
+        url: config.DATABASE_URL,
       });
     }
 
     return PrismaDB.instance;
   }
 
+  static getInstance() {
+    if (!PrismaDB.instance) {
+      throw new Error(
+        "PrismaDB is not initialized. Call await PrismaDB.connect() at startup first."
+      );
+    }
+    return PrismaDB.instance;
+  }
+
   static async connect() {
     try {
-      const client = PrismaDB.getInstance();
-      await client.$connect();
+      const client = await PrismaDB.init();
+      await client.connect();
       PrismaDB.isConnected = true;
-      logger.info("Prisma connected to PostgreSQL");
+      logger.info("Prisma 8 connected to PostgreSQL");
     } catch (error) {
       PrismaDB.isConnected = false;
-      logger.error("Failed to connect Prisma to PostgreSQL:", error);
+      logger.error("Failed to connect Prisma 8 to PostgreSQL:", error);
       throw error;
     }
   }
 
   static async disconnect() {
-    if (PrismaDB.instance) {
-      await PrismaDB.instance.$disconnect();
+    if (PrismaDB.instance && typeof PrismaDB.instance.disconnect === "function") {
+      await PrismaDB.instance.disconnect();
       PrismaDB.isConnected = false;
-      logger.info("Prisma disconnected from PostgreSQL");
+      logger.info("Prisma 8 disconnected from PostgreSQL");
     }
   }
 }

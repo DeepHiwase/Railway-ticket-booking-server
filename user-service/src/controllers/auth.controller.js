@@ -1,0 +1,72 @@
+const asyncHandler = require("../utils/asyncHandler");
+const { BadRequestError } = require("../utils/error");
+const config = require("../configs");
+const authService = require("../services/auth/auth.service");
+
+/**
+ * Validates registration input, triggers OTP generation/email, and stores otp_session cookie.
+ */
+const sendOtp = asyncHandler(async (req, res) => {
+  const { firstName, lastName, email, password, confirmPassword } = req.body;
+
+  if (!firstName || !lastName || !email || !password || !confirmPassword) {
+    throw new BadRequestError(
+      "firstName, lastName, email, password, and confirmPassword are required"
+    );
+  }
+
+  if (password !== confirmPassword) {
+    throw new BadRequestError("Password and confirmPassword do not match");
+  }
+
+  const { otpSessionId } = await authService.sendOtp(
+    firstName,
+    lastName,
+    email,
+    password
+  );
+
+  res.cookie("otp_session", otpSessionId, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    maxAge: config.OTP_TTL * 1000,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Otp sent successfully",
+  });
+});
+
+/**
+ * Verifies the OTP using otp_session cookie and creates the user account.
+ */
+const verifyOtp = asyncHandler(async (req, res) => {
+  const { otp } = req.body;
+  const otpSessionId = req.cookies?.otp_session;
+
+  if (!otp) {
+    throw new BadRequestError("OTP is required");
+  }
+
+  if (!otpSessionId) {
+    throw new BadRequestError(
+      "OTP session is invalid or has expired. Please request a new OTP."
+    );
+  }
+
+  const user = await authService.verifyOtp(otp, otpSessionId);
+  res.clearCookie("otp_session");
+
+  res.status(201).json({
+    success: true,
+    message: "User account successfully created",
+    data: user,
+  });
+});
+
+module.exports = {
+  sendOtp,
+  verifyOtp,
+};

@@ -34,10 +34,24 @@ class NotFoundError extends AppError {
   }
 }
 
+class ConflictError extends AppError {
+  constructor(message = "Conflict", code = "CONFLICT") {
+    super(message, 409, code);
+  }
+}
+
+class TooManyRequestsError extends AppError {
+  constructor(message = "Too Many Requests", code = "TOO_MANY_REQUESTS") {
+    super(message, 429, code);
+  }
+}
+
 module.exports = {
   AppError,
   BadRequestError,
   UnauthorizedError,
   ForbiddenError,
   NotFoundError,
+  ConflictError,
+  TooManyRequestsError,
 };
