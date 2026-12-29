@@ -1,0 +1,34 @@
+- [] Microservice Architecture
+- [] Google Authentication
+- [] Profile Management
+- [] User Service
+  - [] Rotate Refresh Token
+  - [] Login / Signup with OTP
+- [] Search Functionality
+- [] Fuzzy Searching
+- [] Autocompletion
+- [] Elastic Search
+- [] Search Service
+- [] Route Service (for admin)
+- [] Booking Service
+- [] Concurrent Booking System
+- [] Partial Booking
+- [] Payment Service
+- [] Adaptor Pattern - for multiple payment gateways
+- [] Archival Service
+- [] Cassandra DB - to dump archival data
+- [] Redis
+- [] PostgreSQL
+- [] Prisma
+- [] Sendgrid Mail Service
+- [] BullMQ - for background tasks
+- [] Docker - for containerization
+- [] EC2 - for hosting the containers
+- [] Domain Mapping to IP of EC2 instance
+- [] HTTP - HTTPS - Reverse Proxy - Nginix
+- [] SSL Certificate - Lets Encrypt Service
+
+# Environemtn
+- Local Environment
+- Staging Environment
+- Production Environment
