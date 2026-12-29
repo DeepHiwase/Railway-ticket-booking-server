@@ -1,0 +1,54 @@
+name: irctc-train-ticket-booking-app
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: irctc-pg
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=irctc
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - irctc-net
+    restart: unless-stopped
+
+  redis:
+    image: redis/redis-stack:latest
+    container_name: irctc-redis
+    ports:
+      - "6379:6379"
+      - "8001:8001"
+    volumes:
+      - redis_data:/data
+    networks:
+      - irctc-net
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: irctc-pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@irctc.com
+      - PGADMIN_DEFAULT_PASSWORD=admin
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - irctc-net
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  redis_data:
+
+networks:
+  irctc-net:
+    driver: bridge
