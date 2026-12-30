@@ -23,6 +23,9 @@ const config = {
   REFRESH_TOKEN_EXP_SEC: Number(process.env.REFRESH_TOKEN_EXP_SEC) || 604800,
   REDIS_USER_TTL: Number(process.env.REDIS_USER_TTL) || 86400,
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
+  KAFKA_BROKERS: (process.env.KAFKA_BROKERS || "localhost:9092").split(","),
+  KAFKA_CLIENT_ID: process.env.KAFKA_CLIENT_ID || "user-service",
+  KAFKA_GROUP_ID: process.env.KAFKA_GROUP_ID || "user-service-group",
 };
 
 module.exports = config;
