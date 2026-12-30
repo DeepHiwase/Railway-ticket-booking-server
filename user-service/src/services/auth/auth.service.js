@@ -3,7 +3,12 @@ const jwt = require("jsonwebtoken");
 const config = require("../../configs");
 const PrismaDB = require("../../configs/prisma");
 const RedisClient = require("../../configs/redis");
-const { ConflictError, BadRequestError } = require("../../utils/error");
+const {
+  ConflictError,
+  BadRequestError,
+  UnauthorizedError,
+  ForbiddenError,
+} = require("../../utils/error");
 const {
   generateAndStoreOtp,
   verifyOtp: verifyStoredOtp,
@@ -12,6 +17,7 @@ const { sendOtpEmail, verifyOtpEmail } = require("../../utils/email");
 const {
   generateAccessToken,
   generateRefreshToken,
+  verifyRefreshToken,
 } = require("../../utils/auth");
 
 const redis = RedisClient.getInstance();
@@ -101,8 +107,49 @@ const login = async (email, password, deviceId) => {
   };
 };
 
+/**
+ * Verifies a refresh token, detects token reuse per device, rotates the jti in Redis,
+ * and returns a new access & refresh token pair.
+ */
+const rotateRefreshToken = async (refreshToken, deviceId) => {
+  let payload;
+  try {
+    payload = verifyRefreshToken(refreshToken);
+  } catch (error) {
+    throw new UnauthorizedError(
+      "Invalid or expired refresh token",
+      "LOGIN_AGAIN"
+    );
+  }
+
+  const { id: userId, jti } = payload;
+  const refreshKey = `refresh:${userId}:${deviceId}`;
+  const storedJti = await redis.get(refreshKey);
+
+  if (!storedJti) {
+    throw new ForbiddenError("Session expired", "LOGIN_AGAIN");
+  }
+
+  if (jti !== storedJti) {
+    await redis.del(refreshKey);
+    throw new ForbiddenError("Refresh token reused", "LOGIN_AGAIN");
+  }
+
+  const newAccessToken = generateAccessToken(userId);
+  const newRefreshToken = generateRefreshToken(userId);
+  const { jti: newJti } = jwt.decode(newRefreshToken);
+
+  await redis.set(refreshKey, newJti, "EX", config.REFRESH_TOKEN_EXP_SEC);
+
+  return {
+    newAccessToken,
+    newRefreshToken,
+  };
+};
+
 module.exports = {
   sendOtp,
   verifyOtp,
   login,
+  rotateRefreshToken,
 };

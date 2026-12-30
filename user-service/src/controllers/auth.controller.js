@@ -1,8 +1,24 @@
 const asyncHandler = require("../utils/asyncHandler");
-const { BadRequestError } = require("../utils/error");
+const { BadRequestError, UnauthorizedError } = require("../utils/error");
 const config = require("../configs");
 const authService = require("../services/auth/auth.service");
 const { getDeviceFingerprint } = require("../utils/deviceFingerprint");
+
+const setAuthCookies = (res, accessToken, refreshToken) => {
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    maxAge: config.ACCESS_TOKEN_EXP_SEC * 1000,
+  });
+
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    maxAge: config.REFRESH_TOKEN_EXP_SEC * 1000,
+  });
+};
 
 /**
  * Validates registration input, triggers OTP generation/email, and stores otp_session cookie.
@@ -84,19 +100,7 @@ const login = asyncHandler(async (req, res) => {
     deviceId
   );
 
-  res.cookie("accessToken", accessToken, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "strict",
-    maxAge: config.ACCESS_TOKEN_EXP_SEC * 1000,
-  });
-
-  res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "strict",
-    maxAge: config.REFRESH_TOKEN_EXP_SEC * 1000,
-  });
+  setAuthCookies(res, accessToken, refreshToken);
 
   res.status(200).json({
     success: true,
@@ -105,8 +109,31 @@ const login = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Rotates the refresh token using the refreshToken cookie and device fingerprint.
+ */
+const rotateRefreshToken = asyncHandler(async (req, res) => {
+  const refreshToken = req.cookies?.refreshToken;
+
+  if (!refreshToken) {
+    throw new UnauthorizedError("Refresh token is missing", "LOGIN_AGAIN");
+  }
+
+  const deviceId = getDeviceFingerprint(req);
+  const { newAccessToken, newRefreshToken } =
+    await authService.rotateRefreshToken(refreshToken, deviceId);
+
+  setAuthCookies(res, newAccessToken, newRefreshToken);
+
+  res.status(200).json({
+    success: true,
+    message: "Access token and refresh token reissued",
+  });
+});
+
 module.exports = {
   sendOtp,
   verifyOtp,
   login,
+  rotateRefreshToken,
 };
