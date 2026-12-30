@@ -2,8 +2,10 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { OAuth2Client } = require("google-auth-library");
 const config = require("../../configs");
+const logger = require("../../configs/logger");
 const PrismaDB = require("../../configs/prisma");
 const RedisClient = require("../../configs/redis");
+const notificationProducer = require("../../kafka/producer/notification.producer");
 const {
   ConflictError,
   BadRequestError,
@@ -14,7 +16,7 @@ const {
   generateAndStoreOtp,
   verifyOtp: verifyStoredOtp,
 } = require("../../utils/otp");
-const { sendOtpEmail, verifyOtpEmail } = require("../../utils/email");
+const { verifyOtpEmail } = require("../../utils/email");
 const {
   generateAccessToken,
   generateRefreshToken,
@@ -36,7 +38,8 @@ const sendOtp = async (firstName, lastName, email, password) => {
   const meta = { firstName, lastName, email, hashedPassword };
 
   const { otp, otpSessionId } = await generateAndStoreOtp(meta);
-  await sendOtpEmail(email, otp);
+  await notificationProducer.sendOtpEmail(email, otp, config.OTP_TTL / 60);
+  logger.info(`OTP email queued for ${email}`);
 
   return { otpSessionId };
 };

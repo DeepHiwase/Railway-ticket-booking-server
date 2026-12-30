@@ -1,9 +1,9 @@
-- [] Microservice Architecture
-- [] Google Authentication
+- [x] Microservice Architecture
+- [x] Google Authentication
 - [] Profile Management
-- [] User Service
-  - [] Rotate Refresh Token
-  - [] Login / Signup with OTP
+- [x] User Service
+  - [x] Rotate Refresh Token
+  - [x] Login / Signup with OTP
 - [] Search Functionality
 - [] Fuzzy Searching
 - [] Autocompletion
@@ -17,10 +17,10 @@
 - [] Adaptor Pattern - for multiple payment gateways
 - [] Archival Service
 - [] Cassandra DB - to dump archival data
-- [] Redis
-- [] PostgreSQL
-- [] Prisma
-- [] Sendgrid Mail Service
+- [x] Redis
+- [x] PostgreSQL
+- [x] Prisma
+- [x] Sendgrid Mail Service
 - [] BullMQ - for background tasks
 - [] Docker - for containerization
 - [] EC2 - for hosting the containers

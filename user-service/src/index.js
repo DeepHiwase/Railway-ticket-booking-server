@@ -10,6 +10,7 @@ const corsMiddleware = require("./middlewares/cors.middleware");
 const reqLogger = require("./middlewares/req.middleware");
 const errorHandler = require("./middlewares/error.middleware");
 const routes = require("./routes");
+const notificationProducer = require("./kafka/producer/notification.producer");
 
 const app = express();
 const PORT = config.PORT;
@@ -39,6 +40,7 @@ const startServer = async () => {
   try {
     RedisClient.getInstance();
     await PrismaDB.connect();
+    await notificationProducer.connect();
 
     const server = app.listen(PORT, () => {
       logger.info(`user-service running on port ${PORT}`);
