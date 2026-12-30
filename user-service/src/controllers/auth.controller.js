@@ -2,6 +2,7 @@ const asyncHandler = require("../utils/asyncHandler");
 const { BadRequestError } = require("../utils/error");
 const config = require("../configs");
 const authService = require("../services/auth/auth.service");
+const { getDeviceFingerprint } = require("../utils/deviceFingerprint");
 
 /**
  * Validates registration input, triggers OTP generation/email, and stores otp_session cookie.
@@ -66,7 +67,46 @@ const verifyOtp = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Authenticates a user, sets accessToken & refreshToken cookies, and returns user info.
+ */
+const login = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    throw new BadRequestError("Email and password are required");
+  }
+
+  const deviceId = getDeviceFingerprint(req);
+  const { accessToken, refreshToken, loggedInUser } = await authService.login(
+    email,
+    password,
+    deviceId
+  );
+
+  res.cookie("accessToken", accessToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    maxAge: config.ACCESS_TOKEN_EXP_SEC * 1000,
+  });
+
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+    maxAge: config.REFRESH_TOKEN_EXP_SEC * 1000,
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Login successful",
+    data: loggedInUser,
+  });
+});
+
 module.exports = {
   sendOtp,
   verifyOtp,
+  login,
 };

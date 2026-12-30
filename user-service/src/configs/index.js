@@ -15,6 +15,13 @@ const config = {
   OTP_RATE_MAX_PER_HOUR: Number(process.env.OTP_RATE_MAX_PER_HOUR) || 5,
   OTP_MAX_VERIFY_ATTEMPTS: Number(process.env.OTP_MAX_VERIFY_ATTEMPTS) || 5,
   HMAC_SECRET: process.env.HMAC_SECRET || "dev_hmac_secret",
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || "dev_jwt_access_secret",
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || "dev_jwt_refresh_secret",
+  ACCESS_TOKEN_EXP: process.env.ACCESS_TOKEN_EXP || "15m",
+  REFRESH_TOKEN_EXP: process.env.REFRESH_TOKEN_EXP || "7d",
+  ACCESS_TOKEN_EXP_SEC: Number(process.env.ACCESS_TOKEN_EXP_SEC) || 900,
+  REFRESH_TOKEN_EXP_SEC: Number(process.env.REFRESH_TOKEN_EXP_SEC) || 604800,
+  REDIS_USER_TTL: Number(process.env.REDIS_USER_TTL) || 86400,
 };
 
 module.exports = config;
