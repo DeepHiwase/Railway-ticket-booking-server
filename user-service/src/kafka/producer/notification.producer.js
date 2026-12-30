@@ -3,8 +3,7 @@ const logger = require("../../configs/logger");
 
 const TOPICS = {
   OTP_EMAIL: "notification.send-otp",
-  VERIFY_OTP_EMAIL: "notification.verify-otp",
-  EMAIL: "notification.email",
+  WELCOME_EMAIL: "notification.welcome-email",
 };
 
 /**
@@ -77,6 +76,13 @@ class NotificationProducer {
       email,
       otp,
       ttlMinutes,
+    });
+  }
+
+  async sendWelcomeEmail(email, firstName) {
+    return this.sendMessage(TOPICS.WELCOME_EMAIL, `welcome-${email}`, {
+      email,
+      firstName,
     });
   }
 }

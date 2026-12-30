@@ -16,7 +16,6 @@ const {
   generateAndStoreOtp,
   verifyOtp: verifyStoredOtp,
 } = require("../../utils/otp");
-const { verifyOtpEmail } = require("../../utils/email");
 const {
   generateAccessToken,
   generateRefreshToken,
@@ -63,17 +62,11 @@ const verifyOtp = async (otp, otpSessionId) => {
     emailVerified: true,
   });
 
-  await verifyOtpEmail(meta.email, otp);
+  await notificationProducer.sendWelcomeEmail(meta.email, meta.firstName);
+  logger.info(`Welcome email queued for ${meta.email}`);
 
-  const { accessToken, refreshToken } = await issueTokensAndCacheUser(
-    user,
-    deviceId
-  );
-
-  return {
-    accessToken,
-    refreshToken,
-  };
+  const { password: _, ...safeUser } = user;
+  return safeUser;
 };
 
 const issueTokensAndCacheUser = async (user, deviceId) => {
@@ -119,7 +112,7 @@ const login = async (email, password, deviceId) => {
   if (!isPasswordMatch) {
     throw new BadRequestError("Invalid email or password");
   }
-
+  
   return issueTokensAndCacheUser(existingUser, deviceId);
 };
 

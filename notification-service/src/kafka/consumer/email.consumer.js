@@ -1,7 +1,7 @@
 const KafkaClient = require("../../utils/kafka");
 const logger = require("../../configs/logger");
 const { TOPICS } = require("../../utils/constants");
-const { sendEmail, sendOtpEmail } = require("../../utils/email");
+const { sendOtpEmail, sendWelcomeEmail } = require("../../utils/email");
 
 /**
  * Singleton Kafka consumer for processing email notification topics.
@@ -54,12 +54,7 @@ class EmailConsumer {
               await sendOtpEmail(payload.email, payload.otp);
               break;
             case TOPICS.WELCOME_EMAIL:
-              await sendEmail({
-                to: payload.email,
-                subject: "Welcome to IRCTC Train Ticket Booking!",
-                text: `Welcome ${payload.firstName || ""}! Your IRCTC account is ready.`,
-                html: `<h2>Welcome to IRCTC, ${payload.firstName || "Traveler"}!</h2><p>Your account has been created successfully.</p>`,
-              });
+              await sendWelcomeEmail(payload.email, payload.firstName);
               break;
             default:
               logger.warn(`Unhandled topic in EmailConsumer: ${topic}`);
