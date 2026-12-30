@@ -1,5 +1,6 @@
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { OAuth2Client } = require("google-auth-library");
 const config = require("../../configs");
 const PrismaDB = require("../../configs/prisma");
 const RedisClient = require("../../configs/redis");
@@ -21,6 +22,7 @@ const {
 } = require("../../utils/auth");
 
 const redis = RedisClient.getInstance();
+const googleClient = new OAuth2Client(config.GOOGLE_CLIENT_ID);
 
 const sendOtp = async (firstName, lastName, email, password) => {
   const db = PrismaDB.getInstance();
@@ -60,41 +62,32 @@ const verifyOtp = async (otp, otpSessionId) => {
 
   await verifyOtpEmail(meta.email, otp);
 
-  const { password: _, ...safeUser } = user;
-  return safeUser;
+  const { accessToken, refreshToken } = await issueTokensAndCacheUser(
+    user,
+    deviceId
+  );
+
+  return {
+    accessToken,
+    refreshToken,
+  };
 };
 
-/**
- * Authenticates a user by email/password, issues access & refresh tokens,
- * stores the refresh jti (per device) and user cache in Redis.
- */
-const login = async (email, password, deviceId) => {
-  const db = PrismaDB.getInstance();
-  const existingUser = await db.orm.public.User.where({ email }).first();
-
-  if (!existingUser) {
-    throw new BadRequestError("Invalid email or password");
-  }
-
-  const isPasswordMatch = await bcrypt.compare(password, existingUser.password);
-  if (!isPasswordMatch) {
-    throw new BadRequestError("Invalid email or password");
-  }
-
-  const accessToken = generateAccessToken(existingUser.id);
-  const refreshToken = generateRefreshToken(existingUser.id);
+const issueTokensAndCacheUser = async (user, deviceId) => {
+  const accessToken = generateAccessToken(user.id);
+  const refreshToken = generateRefreshToken(user.id);
   const { jti } = jwt.decode(refreshToken);
 
   await redis.set(
-    `refresh:${existingUser.id}:${deviceId}`,
+    `refresh:${user.id}:${deviceId}`,
     jti,
     "EX",
     config.REFRESH_TOKEN_EXP_SEC
   );
 
-  const { password: _, ...safeUser } = existingUser;
+  const { password: _, ...safeUser } = user;
   await redis.set(
-    `user:${existingUser.id}`,
+    `user:${user.id}`,
     JSON.stringify(safeUser),
     "EX",
     config.REDIS_USER_TTL
@@ -105,6 +98,26 @@ const login = async (email, password, deviceId) => {
     refreshToken,
     loggedInUser: safeUser,
   };
+};
+
+/**
+ * Authenticates a user by email/password, issues access & refresh tokens,
+ * stores the refresh jti (per device) and user cache in Redis.
+ */
+const login = async (email, password, deviceId) => {
+  const db = PrismaDB.getInstance();
+  const existingUser = await db.orm.public.User.where({ email }).first();
+
+  if (!existingUser || !existingUser.password) {
+    throw new BadRequestError("Invalid email or password");
+  }
+
+  const isPasswordMatch = await bcrypt.compare(password, existingUser.password);
+  if (!isPasswordMatch) {
+    throw new BadRequestError("Invalid email or password");
+  }
+
+  return issueTokensAndCacheUser(existingUser, deviceId);
 };
 
 /**
@@ -147,9 +160,93 @@ const rotateRefreshToken = async (refreshToken, deviceId) => {
   };
 };
 
+/**
+ * Verifies a Google ID token using google-auth-library and returns normalized Google user info.
+ */
+const verifyGoogleIdToken = async (idToken, deviceId) => {
+  let ticket;
+  try {
+    ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: config.GOOGLE_CLIENT_ID,
+    });
+  } catch (error) {
+    throw new BadRequestError("Invalid Google ID Token", "INVALID_TOKEN");
+  }
+
+  const payload = ticket.getPayload();
+  if (!payload || !payload.email) {
+    throw new BadRequestError("Invalid Google ID Token", "INVALID_TOKEN");
+  }
+
+  const googleUser = {
+    provider: payload.iss,
+    email: payload.email,
+    firstName: payload.given_name || "",
+    lastName: payload.family_name || "",
+    providerId: payload.sub,
+    emailVerified: Boolean(payload.email_verified),
+    picture: payload.picture || null,
+  };
+
+  const db = PrismaDB.getInstance();
+
+  const user = await db.transaction(async (tx) => {
+    const googleAuth = await tx.orm.public.AuthProvider.where({
+      provider: googleUser.provider,
+      providerId: googleUser.providerId,
+    })
+      .include("user")
+      .first();
+
+    if (googleAuth) {
+      return googleAuth.user;
+    }
+
+    const existingUser = await tx.orm.public.User.where({
+      email: googleUser.email,
+    }).first();
+
+    if (existingUser) {
+      await tx.orm.public.AuthProvider.create({
+        provider: googleUser.provider,
+        providerId: googleUser.providerId,
+        userId: existingUser.id,
+      });
+      return existingUser;
+    }
+
+    const newUser = await tx.orm.public.User.create({
+      firstName: googleUser.firstName,
+      lastName: googleUser.lastName,
+      email: googleUser.email,
+      emailVerified: googleUser.emailVerified,
+    });
+
+    await tx.orm.public.AuthProvider.create({
+      provider: googleUser.provider,
+      providerId: googleUser.providerId,
+      userId: newUser.id,
+    });
+
+    return newUser;
+  });
+
+  const { accessToken, refreshToken } = await issueTokensAndCacheUser(
+    user,
+    deviceId
+  );
+
+  return {
+    accessToken,
+    refreshToken,
+  };
+};
+
 module.exports = {
   sendOtp,
   verifyOtp,
   login,
   rotateRefreshToken,
+  verifyGoogleIdToken,
 };

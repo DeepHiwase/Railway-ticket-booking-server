@@ -131,9 +131,32 @@ const rotateRefreshToken = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Verifies a Google ID token from the request body and issues accessToken & refreshToken cookies.
+ */
+const verifyGoogleIdToken = asyncHandler(async (req, res) => {
+  const { idToken } = req.body;
+
+  if (!idToken) {
+    throw new BadRequestError("Invalid Google ID Token", "INVALID_TOKEN");
+  }
+
+  const deviceId = getDeviceFingerprint(req);
+  const { accessToken, refreshToken } =
+    await authService.verifyGoogleIdToken(idToken, deviceId);
+
+  setAuthCookies(res, accessToken, refreshToken);
+
+  res.status(200).json({
+    success: true,
+    message: "Google authentication successful",
+  });
+});
+
 module.exports = {
   sendOtp,
   verifyOtp,
   login,
   rotateRefreshToken,
+  verifyGoogleIdToken,
 };
