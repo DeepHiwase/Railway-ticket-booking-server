@@ -24,7 +24,7 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
  * Validates registration input, triggers OTP generation/email, and stores otp_session cookie.
  */
 const sendOtp = asyncHandler(async (req, res) => {
-  const { firstName, lastName, email, password, confirmPassword } = req.body;
+  const { firstName, lastName, email, password, confirmPassword } = req.body ?? {};
 
   if (!firstName || !lastName || !email || !password || !confirmPassword) {
     throw new BadRequestError(
@@ -60,7 +60,7 @@ const sendOtp = asyncHandler(async (req, res) => {
  * Verifies the OTP using otp_session cookie and creates the user account.
  */
 const verifyOtp = asyncHandler(async (req, res) => {
-  const { otp } = req.body;
+  const { otp } = req.body ?? {};
   const otpSessionId = req.cookies?.otp_session;
 
   if (!otp) {
@@ -87,7 +87,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
  * Authenticates a user, sets accessToken & refreshToken cookies, and returns user info.
  */
 const login = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body ?? {};
 
   if (!email || !password) {
     throw new BadRequestError("Email and password are required");
@@ -135,7 +135,7 @@ const rotateRefreshToken = asyncHandler(async (req, res) => {
  * Verifies a Google ID token from the request body and issues accessToken & refreshToken cookies.
  */
 const verifyGoogleIdToken = asyncHandler(async (req, res) => {
-  const { idToken } = req.body;
+  const { idToken } = req.body ?? {};
 
   if (!idToken) {
     throw new BadRequestError("Invalid Google ID Token", "INVALID_TOKEN");

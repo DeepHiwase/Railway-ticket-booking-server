@@ -19,6 +19,8 @@ class RedisClient {
           return delay;
         },
         maxRetriesPerRequest: 3,
+        enableOfflineQueue: false,
+        commandTimeout: 2000,
       });
 
       RedisClient.setupEventListeners();

@@ -6,7 +6,7 @@ const config = require("./configs");
 const logger = require("./configs/logger");
 const PrismaDB = require("./configs/prisma");
 const RedisClient = require("./configs/redis");
-const corsMiddleware = require("./middlewares/cors.middleware");
+const requireGateway = require("./middlewares/gateway.middleware");
 const reqLogger = require("./middlewares/req.middleware");
 const errorHandler = require("./middlewares/error.middleware");
 const routes = require("./routes");
@@ -17,9 +17,6 @@ const PORT = config.PORT;
 
 // Middleware
 app.use(helmet());
-app.use(corsMiddleware);
-app.use(cookieParser());
-app.use(express.json());
 app.use(reqLogger);
 
 // Routes
@@ -31,22 +28,29 @@ app.get("/health", (req, res) => {
   res.status(200).json({ message: "ok" });
 });
 
-app.use("/api/v1", routes);
+app.use("/api/v1", requireGateway, cookieParser(), express.json(), routes);
 
 // Error handling middleware (must be registered after routes)
 app.use(errorHandler);
 
 const startServer = async () => {
   try {
+    if (!/^[a-f0-9]{64}$/.test(config.GATEWAY_INTERNAL_SECRET)) {
+      throw new Error("Set GATEWAY_INTERNAL_SECRET to the same private value as api-gateway");
+    }
+    if (!config.JWT_ACCESS_SECRET || config.JWT_ACCESS_SECRET === "dev_jwt_access_secret" ||
+        config.JWT_ACCESS_SECRET === config.JWT_REFRESH_SECRET) {
+      throw new Error("Set JWT_ACCESS_SECRET to a private value distinct from JWT_REFRESH_SECRET");
+    }
     RedisClient.getInstance();
     await PrismaDB.connect();
     await notificationProducer.connect();
 
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, config.HOST, () => {
       logger.info(`user-service running on port ${PORT}`);
     });
   } catch (error) {
-    logger.error("Failed to start user-service:", error);
+    logger.error(error);
     process.exit(1);
   }
 };

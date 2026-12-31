@@ -40,6 +40,15 @@ class TooManyRequestsError extends AppError {
   }
 }
 
+class ServiceUnavailableError extends AppError {
+  constructor(
+    message = "Service Temporarily Unavailable",
+    code = "SERVICE_UNAVAILABLE"
+  ) {
+    super(message, 503, code);
+  }
+}
+
 module.exports = {
   AppError,
   BadRequestError,
@@ -47,4 +56,5 @@ module.exports = {
   ForbiddenError,
   NotFoundError,
   TooManyRequestsError,
+  ServiceUnavailableError,
 };

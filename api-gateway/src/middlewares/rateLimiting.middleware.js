@@ -1,25 +1,25 @@
 const config = require("../configs");
 const RedisClient = require("../configs/redis");
-const { TooManyRequestsError } = require("../utils/error");
+const logger = require("../configs/logger");
+const { ServiceUnavailableError, TooManyRequestsError } = require("../utils/error");
 
 const redis = RedisClient.getInstance();
+const incrementWithExpiry = `
+  local count = redis.call("INCR", KEYS[1])
+  if redis.call("PTTL", KEYS[1]) < 0 then
+    redis.call("PEXPIRE", KEYS[1], ARGV[1])
+  end
+  return count
+`;
 
 /**
- * Redis-backed fixed-window rate limiting middleware.
+ * Shared Redis-backed fixed-window rate limiter factory (millisecond window precision).
  */
-const rateLimiter = (
-  maxRequests = config.RATE_LIMIT_MAX_REQUESTS,
-  windowSec = config.RATE_LIMIT_WINDOW_SEC
-) => {
+const createRateLimiter = ({ maxRequests, windowMs, keyGenerator }) => {
   return async (req, res, next) => {
     try {
-      const identifier = req.userId || req.ip;
-      const key = `rate_limit:${identifier}:${req.baseUrl || "global"}`;
-
-      const current = await redis.incr(key);
-      if (current === 1) {
-        await redis.expire(key, windowSec);
-      }
+      const key = keyGenerator(req);
+      const current = await redis.eval(incrementWithExpiry, 1, key, windowMs);
 
       const remaining = Math.max(0, maxRequests - current);
       res.setHeader("X-RateLimit-Limit", maxRequests);
@@ -35,9 +35,59 @@ const rateLimiter = (
 
       next();
     } catch (error) {
-      next(error);
+      logger.error(error);
+      next(new ServiceUnavailableError("Rate limiter is temporarily unavailable"));
     }
   };
 };
 
-module.exports = rateLimiter;
+/**
+ * Rate limits requests per client IP across the gateway.
+ */
+const ipRateLimit = (
+  maxRequests = config.RATE_LIMIT_MAX_REQUESTS,
+  windowMs = config.RATE_LIMIT_WINDOW_SEC * 1000
+) => {
+  return createRateLimiter({
+    maxRequests,
+    windowMs,
+    keyGenerator: (req) => `rate_limit:ip:${req.ip}`,
+  });
+};
+
+/**
+ * Rate limits total requests hitting a specific endpoint (method + path).
+ */
+const endpointRateLimit = (
+  maxRequests = config.RATE_LIMIT_MAX_REQUESTS,
+  windowMs = config.RATE_LIMIT_WINDOW_SEC * 1000
+) => {
+  return createRateLimiter({
+    maxRequests,
+    windowMs,
+    keyGenerator: (req) =>
+      `rate_limit:endpoint:${req.method}:${req.baseUrl}${req.path}`,
+  });
+};
+
+/**
+ * Rate limits requests per client IP on a specific endpoint (IP + method + path).
+ */
+const combineRateLimit = (
+  maxRequests = config.RATE_LIMIT_MAX_REQUESTS,
+  windowMs = config.RATE_LIMIT_WINDOW_SEC * 1000
+) => {
+  return createRateLimiter({
+    maxRequests,
+    windowMs,
+    keyGenerator: (req) =>
+      `rate_limit:combined:${req.ip}:${req.method}:${req.baseUrl}${req.route?.path ?? req.path}`,
+  });
+};
+
+module.exports = {
+  createRateLimiter,
+  ipRateLimit,
+  endpointRateLimit,
+  combineRateLimit,
+};
