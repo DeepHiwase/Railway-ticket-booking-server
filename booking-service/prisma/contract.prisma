@@ -1,0 +1,43 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  FAILED
+}
+
+model Booking {
+  id          String        @id @onCreate(uuid())
+  pnr         String        @unique
+  userId      String
+  scheduleId  String
+  trainId     String
+  totalAmount Float
+  status      BookingStatus @default(PENDING)
+  passengers  Passenger[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @onCreate(now()) @onUpdate(now())
+
+  @@index([userId])
+  @@index([scheduleId])
+  @@map("bookings")
+}
+
+model Passenger {
+  id         String  @id @onCreate(uuid())
+  bookingId  String
+  name       String
+  age        Int
+  gender     String
+  seatId     String
+  seatNumber String
+  booking    Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@map("passengers")
+}

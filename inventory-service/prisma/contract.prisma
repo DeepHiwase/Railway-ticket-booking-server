@@ -1,0 +1,38 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+enum SeatStatus {
+  AVAILABLE
+  LOCKED
+  BOOKED
+}
+
+enum SeatType {
+  LOWER
+  MIDDLE
+  UPPER
+  SIDE_UPPER
+  SIDE_LOWER
+}
+
+model SeatInventory {
+  id          String     @id @onCreate(uuid())
+  scheduleId  String
+  trainId     String
+  seatId      String
+  seatNumber  String
+  seatType    SeatType
+  price       Float
+  status      SeatStatus @default(AVAILABLE)
+  lockedBy    String?
+  lockedUntil DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @onCreate(now()) @onUpdate(now())
+
+  @@unique([scheduleId, seatId])
+  @@index([scheduleId, status])
+  @@map("seat_inventories")
+}

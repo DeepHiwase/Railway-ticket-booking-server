@@ -1,0 +1,17 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model SearchSyncLog {
+  id        String   @id @onCreate(uuid())
+  topic     String
+  entityId  String
+  status    String
+  createdAt DateTime @default(now())
+
+  @@index([topic])
+  @@index([entityId])
+  @@map("search_sync_logs")
+}
