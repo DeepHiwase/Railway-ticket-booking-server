@@ -1,0 +1,1154 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.route_stations",
+    "label": "Create table \"route_stations\"",
+    "summary": "Creates table \"route_stations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "route_stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"route_stations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"route_stations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"route_stations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"route_stations\"",
+        "sql": "CREATE TABLE \"public\".\"route_stations\" (\n  \"arrivalTime\" text,\n  \"departureTime\" text,\n  \"distanceFromOrigin\" float8 NOT NULL,\n  \"id\" text NOT NULL,\n  \"routeId\" text NOT NULL,\n  \"sequenceNumber\" int4 NOT NULL,\n  \"stationId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"route_stations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"route_stations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"route_stations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.routes",
+    "label": "Create table \"routes\"",
+    "summary": "Creates table \"routes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "routes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"routes\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"routes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"routes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"routes\"",
+        "sql": "CREATE TABLE \"public\".\"routes\" (\n  \"id\" text NOT NULL,\n  \"trainId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"routes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"routes\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"routes\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.schedules",
+    "label": "Create table \"schedules\"",
+    "summary": "Creates table \"schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"schedules\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"schedules\"",
+        "sql": "CREATE TABLE \"public\".\"schedules\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"departureDate\" timestamptz(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  \"trainId\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"schedules_status_check_6e8946fd\" CHECK (\"status\" IN ('ACTIVE', 'CANCELLED', 'COMPLETED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"schedules\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"schedules\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"schedules\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.seats",
+    "label": "Create table \"seats\"",
+    "summary": "Creates table \"seats\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "seats"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"seats\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"seats\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"seats\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"seats\"",
+        "sql": "CREATE TABLE \"public\".\"seats\" (\n  \"id\" text NOT NULL,\n  \"price\" float8 NOT NULL,\n  \"seatNumber\" text NOT NULL,\n  \"seatType\" text NOT NULL,\n  \"trainId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"seats_seatType_check_e7dabf35\" CHECK (\"seatType\" IN ('LOWER', 'MIDDLE', 'UPPER', 'SIDE_UPPER', 'SIDE_LOWER'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"seats\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"seats\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"seats\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.stations",
+    "label": "Create table \"stations\"",
+    "summary": "Creates table \"stations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"stations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"stations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"stations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"stations\"",
+        "sql": "CREATE TABLE \"public\".\"stations\" (\n  \"city\" text NOT NULL,\n  \"code\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"state\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"stations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"stations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"stations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.trains",
+    "label": "Create table \"trains\"",
+    "summary": "Creates table \"trains\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "trains"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"trains\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"trains\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"trains\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"trains\"",
+        "sql": "CREATE TABLE \"public\".\"trains\" (\n  \"coachName\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"totalSeats\" int4 NOT NULL,\n  \"trainName\" text NOT NULL,\n  \"trainNumber\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"trains\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"trains\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"trains\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.route_stations.route_stations_routeId_sequenceNumber_key",
+    "label": "Add unique constraint on \"route_stations\" (routeId, sequenceNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "route_stations_routeId_sequenceNumber_key",
+        "table": "route_stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"route_stations_routeId_sequenceNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "route_stations_routeId_sequenceNumber_key",
+          "public",
+          "\"public\".\"route_stations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"route_stations_routeId_sequenceNumber_key\" on \"route_stations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"route_stations_routeId_sequenceNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"route_stations\" ADD CONSTRAINT \"route_stations_routeId_sequenceNumber_key\" UNIQUE (\"routeId\", \"sequenceNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"route_stations_routeId_sequenceNumber_key\" exists on (routeId, sequenceNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "route_stations_routeId_sequenceNumber_key",
+          "public",
+          "\"public\".\"route_stations\"",
+          "u",
+          "[\"routeId\",\"sequenceNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.route_stations.route_stations_routeId_stationId_key",
+    "label": "Add unique constraint on \"route_stations\" (routeId, stationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "route_stations_routeId_stationId_key",
+        "table": "route_stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"route_stations_routeId_stationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "route_stations_routeId_stationId_key",
+          "public",
+          "\"public\".\"route_stations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"route_stations_routeId_stationId_key\" on \"route_stations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"route_stations_routeId_stationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"route_stations\" ADD CONSTRAINT \"route_stations_routeId_stationId_key\" UNIQUE (\"routeId\", \"stationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"route_stations_routeId_stationId_key\" exists on (routeId, stationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "route_stations_routeId_stationId_key",
+          "public",
+          "\"public\".\"route_stations\"",
+          "u",
+          "[\"routeId\",\"stationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.routes.routes_trainId_key",
+    "label": "Add unique constraint on \"routes\" (trainId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "routes_trainId_key",
+        "table": "routes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"routes_trainId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "routes_trainId_key",
+          "public",
+          "\"public\".\"routes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"routes_trainId_key\" on \"routes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"routes_trainId_key\"",
+        "sql": "ALTER TABLE \"public\".\"routes\" ADD CONSTRAINT \"routes_trainId_key\" UNIQUE (\"trainId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"routes_trainId_key\" exists on (trainId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "routes_trainId_key",
+          "public",
+          "\"public\".\"routes\"",
+          "u",
+          "[\"trainId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.schedules.schedules_trainId_departureDate_key",
+    "label": "Add unique constraint on \"schedules\" (trainId, departureDate)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "schedules_trainId_departureDate_key",
+        "table": "schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"schedules_trainId_departureDate_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "schedules_trainId_departureDate_key",
+          "public",
+          "\"public\".\"schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"schedules_trainId_departureDate_key\" on \"schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"schedules_trainId_departureDate_key\"",
+        "sql": "ALTER TABLE \"public\".\"schedules\" ADD CONSTRAINT \"schedules_trainId_departureDate_key\" UNIQUE (\"trainId\", \"departureDate\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"schedules_trainId_departureDate_key\" exists on (trainId, departureDate)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "schedules_trainId_departureDate_key",
+          "public",
+          "\"public\".\"schedules\"",
+          "u",
+          "[\"trainId\",\"departureDate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.seats.seats_trainId_seatNumber_key",
+    "label": "Add unique constraint on \"seats\" (trainId, seatNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "seats_trainId_seatNumber_key",
+        "table": "seats"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"seats_trainId_seatNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "seats_trainId_seatNumber_key",
+          "public",
+          "\"public\".\"seats\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"seats_trainId_seatNumber_key\" on \"seats\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"seats_trainId_seatNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"seats\" ADD CONSTRAINT \"seats_trainId_seatNumber_key\" UNIQUE (\"trainId\", \"seatNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"seats_trainId_seatNumber_key\" exists on (trainId, seatNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "seats_trainId_seatNumber_key",
+          "public",
+          "\"public\".\"seats\"",
+          "u",
+          "[\"trainId\",\"seatNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.stations.stations_code_key",
+    "label": "Add unique constraint on \"stations\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "stations_code_key",
+        "table": "stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"stations_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "stations_code_key",
+          "public",
+          "\"public\".\"stations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"stations_code_key\" on \"stations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"stations_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"stations\" ADD CONSTRAINT \"stations_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"stations_code_key\" exists on (code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "stations_code_key",
+          "public",
+          "\"public\".\"stations\"",
+          "u",
+          "[\"code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.trains.trains_trainNumber_key",
+    "label": "Add unique constraint on \"trains\" (trainNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "trains_trainNumber_key",
+        "table": "trains"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"trains_trainNumber_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "trains_trainNumber_key",
+          "public",
+          "\"public\".\"trains\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"trains_trainNumber_key\" on \"trains\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"trains_trainNumber_key\"",
+        "sql": "ALTER TABLE \"public\".\"trains\" ADD CONSTRAINT \"trains_trainNumber_key\" UNIQUE (\"trainNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"trains_trainNumber_key\" exists on (trainNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "trains_trainNumber_key",
+          "public",
+          "\"public\".\"trains\"",
+          "u",
+          "[\"trainNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.route_stations.route_stations_routeId_idx_91ae2fd6",
+    "label": "Create index \"route_stations_routeId_idx_91ae2fd6\" on \"route_stations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "route_stations_routeId_idx_91ae2fd6",
+        "table": "route_stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"route_stations_routeId_idx_91ae2fd6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"route_stations_routeId_idx_91ae2fd6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"route_stations_routeId_idx_91ae2fd6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"route_stations_routeId_idx_91ae2fd6\"",
+        "sql": "CREATE INDEX \"route_stations_routeId_idx_91ae2fd6\" ON \"public\".\"route_stations\" (\"routeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"route_stations_routeId_idx_91ae2fd6\" exists on \"route_stations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"route_stations_routeId_idx_91ae2fd6\"",
+          "i",
+          "I",
+          "\"public\".\"route_stations\"",
+          "btree",
+          "[\"routeId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.route_stations.route_stations_stationId_idx_0626a60c",
+    "label": "Create index \"route_stations_stationId_idx_0626a60c\" on \"route_stations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "route_stations_stationId_idx_0626a60c",
+        "table": "route_stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"route_stations_stationId_idx_0626a60c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"route_stations_stationId_idx_0626a60c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"route_stations_stationId_idx_0626a60c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"route_stations_stationId_idx_0626a60c\"",
+        "sql": "CREATE INDEX \"route_stations_stationId_idx_0626a60c\" ON \"public\".\"route_stations\" (\"stationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"route_stations_stationId_idx_0626a60c\" exists on \"route_stations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"route_stations_stationId_idx_0626a60c\"",
+          "i",
+          "I",
+          "\"public\".\"route_stations\"",
+          "btree",
+          "[\"stationId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.schedules.schedules_trainId_idx_6fd34429",
+    "label": "Create index \"schedules_trainId_idx_6fd34429\" on \"schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "schedules_trainId_idx_6fd34429",
+        "table": "schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"schedules_trainId_idx_6fd34429\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"schedules_trainId_idx_6fd34429\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"schedules_trainId_idx_6fd34429\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"schedules_trainId_idx_6fd34429\"",
+        "sql": "CREATE INDEX \"schedules_trainId_idx_6fd34429\" ON \"public\".\"schedules\" (\"trainId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"schedules_trainId_idx_6fd34429\" exists on \"schedules\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"schedules_trainId_idx_6fd34429\"",
+          "i",
+          "I",
+          "\"public\".\"schedules\"",
+          "btree",
+          "[\"trainId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.seats.seats_trainId_idx_6fd34429",
+    "label": "Create index \"seats_trainId_idx_6fd34429\" on \"seats\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "seats_trainId_idx_6fd34429",
+        "table": "seats"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"seats_trainId_idx_6fd34429\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"seats_trainId_idx_6fd34429\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"seats_trainId_idx_6fd34429\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"seats_trainId_idx_6fd34429\"",
+        "sql": "CREATE INDEX \"seats_trainId_idx_6fd34429\" ON \"public\".\"seats\" (\"trainId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"seats_trainId_idx_6fd34429\" exists on \"seats\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"seats_trainId_idx_6fd34429\"",
+          "i",
+          "I",
+          "\"public\".\"seats\"",
+          "btree",
+          "[\"trainId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.stations.stations_name_idx_ce87e6ba",
+    "label": "Create index \"stations_name_idx_ce87e6ba\" on \"stations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "stations_name_idx_ce87e6ba",
+        "table": "stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"stations_name_idx_ce87e6ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"stations_name_idx_ce87e6ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"stations_name_idx_ce87e6ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"stations_name_idx_ce87e6ba\"",
+        "sql": "CREATE INDEX \"stations_name_idx_ce87e6ba\" ON \"public\".\"stations\" (\"name\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"stations_name_idx_ce87e6ba\" exists on \"stations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"stations_name_idx_ce87e6ba\"",
+          "i",
+          "I",
+          "\"public\".\"stations\"",
+          "btree",
+          "[\"name\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.route_stations.route_stations_routeId_fkey",
+    "label": "Add foreign key \"route_stations_routeId_fkey\" on \"route_stations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "route_stations_routeId_fkey",
+        "table": "route_stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"route_stations_routeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "route_stations_routeId_fkey",
+          "public",
+          "\"public\".\"route_stations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"route_stations_routeId_fkey\" on \"route_stations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"route_stations_routeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"route_stations\"\nADD CONSTRAINT \"route_stations_routeId_fkey\"\nFOREIGN KEY (\"routeId\")\nREFERENCES \"public\".\"routes\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"route_stations_routeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "route_stations_routeId_fkey",
+          "public",
+          "\"public\".\"route_stations\"",
+          "f",
+          "[\"routeId\"]",
+          "\"public\".\"routes\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.route_stations.route_stations_stationId_fkey",
+    "label": "Add foreign key \"route_stations_stationId_fkey\" on \"route_stations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "route_stations_stationId_fkey",
+        "table": "route_stations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"route_stations_stationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "route_stations_stationId_fkey",
+          "public",
+          "\"public\".\"route_stations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"route_stations_stationId_fkey\" on \"route_stations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"route_stations_stationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"route_stations\"\nADD CONSTRAINT \"route_stations_stationId_fkey\"\nFOREIGN KEY (\"stationId\")\nREFERENCES \"public\".\"stations\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"route_stations_stationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "route_stations_stationId_fkey",
+          "public",
+          "\"public\".\"route_stations\"",
+          "f",
+          "[\"stationId\"]",
+          "\"public\".\"stations\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.routes.routes_trainId_fkey",
+    "label": "Add foreign key \"routes_trainId_fkey\" on \"routes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "routes_trainId_fkey",
+        "table": "routes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"routes_trainId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "routes_trainId_fkey",
+          "public",
+          "\"public\".\"routes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"routes_trainId_fkey\" on \"routes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"routes_trainId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"routes\"\nADD CONSTRAINT \"routes_trainId_fkey\"\nFOREIGN KEY (\"trainId\")\nREFERENCES \"public\".\"trains\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"routes_trainId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "routes_trainId_fkey",
+          "public",
+          "\"public\".\"routes\"",
+          "f",
+          "[\"trainId\"]",
+          "\"public\".\"trains\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.schedules.schedules_trainId_fkey",
+    "label": "Add foreign key \"schedules_trainId_fkey\" on \"schedules\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "schedules_trainId_fkey",
+        "table": "schedules"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"schedules_trainId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "schedules_trainId_fkey",
+          "public",
+          "\"public\".\"schedules\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"schedules_trainId_fkey\" on \"schedules\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"schedules_trainId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"schedules\"\nADD CONSTRAINT \"schedules_trainId_fkey\"\nFOREIGN KEY (\"trainId\")\nREFERENCES \"public\".\"trains\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"schedules_trainId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "schedules_trainId_fkey",
+          "public",
+          "\"public\".\"schedules\"",
+          "f",
+          "[\"trainId\"]",
+          "\"public\".\"trains\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.seats.seats_trainId_fkey",
+    "label": "Add foreign key \"seats_trainId_fkey\" on \"seats\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "seats_trainId_fkey",
+        "table": "seats"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"seats_trainId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "seats_trainId_fkey",
+          "public",
+          "\"public\".\"seats\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"seats_trainId_fkey\" on \"seats\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"seats_trainId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"seats\"\nADD CONSTRAINT \"seats_trainId_fkey\"\nFOREIGN KEY (\"trainId\")\nREFERENCES \"public\".\"trains\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"seats_trainId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "seats_trainId_fkey",
+          "public",
+          "\"public\".\"seats\"",
+          "f",
+          "[\"trainId\"]",
+          "\"public\".\"trains\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

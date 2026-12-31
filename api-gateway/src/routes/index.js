@@ -1,6 +1,6 @@
 const express = require("express");
 const config = require("../configs");
-const { authenticate } = require("../middlewares/auth.middleware");
+const { authenticate, requireAdmin } = require("../middlewares/auth.middleware");
 const {
   combineRateLimit,
 } = require("../middlewares/rateLimiting.middleware");
@@ -16,6 +16,10 @@ const notificationProxy = createServiceProxy(config.NOTIFICATION_SERVICE_URL, {
   serviceName: "notification-service",
   pathRewrite: (path) => path.replace(/^[^?]*/, "/notifications/health"),
 });
+const adminProxy = createServiceProxy(config.ADMIN_SERVICE_URL, {
+  serviceName: "admin-service",
+  internalSecret: config.GATEWAY_INTERNAL_SECRET,
+});
 
 // Endpoint-specific combined (IP + route) rate limits for sensitive auth routes
 router.post("/api/v1/auth/login", combineRateLimit(5, 15 * 60 * 1000));
@@ -27,6 +31,9 @@ router.use("/api/v1/auth", userProxy);
 
 // Protected user routes -> user-service
 router.use("/api/v1/users", authenticate, userProxy);
+
+// Protected admin routes -> admin-service
+router.use("/api/v1/admin", authenticate, requireAdmin, adminProxy);
 
 router.get(["/notifications/health", "/api/v1/notifications/health"], notificationProxy);
 

@@ -14,6 +14,10 @@ const config = {
   USER_SERVICE_URL: process.env.USER_SERVICE_URL || "http://127.0.0.1:4001",
   NOTIFICATION_SERVICE_URL:
     process.env.NOTIFICATION_SERVICE_URL || "http://127.0.0.1:4002",
+  ADMIN_SERVICE_URL: process.env.ADMIN_SERVICE_URL || "http://127.0.0.1:4003",
+  ADMIN_USER_IDS: new Set(
+    (process.env.ADMIN_USER_IDS || "").split(",").map((id) => id.trim()).filter(Boolean)
+  ),
 };
 
 module.exports = config;

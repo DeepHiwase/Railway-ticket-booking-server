@@ -1,0 +1,8 @@
+node_modules/
+.env
+npm-debug.log*
+logs/
+*.log
+src/generated/*
+!src/generated/contract.json
+!src/generated/contract.d.ts

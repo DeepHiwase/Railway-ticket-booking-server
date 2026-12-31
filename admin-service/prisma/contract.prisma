@@ -1,0 +1,99 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+enum SeatType {
+  LOWER
+  MIDDLE
+  UPPER
+  SIDE_UPPER
+  SIDE_LOWER
+}
+
+enum ScheduleStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+}
+
+model Station {
+  id            String         @id @onCreate(uuid())
+  name          String
+  code          String         @unique
+  city          String
+  state         String
+  routeStations RouteStation[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @onCreate(now()) @onUpdate(now())
+
+  @@index([name])
+  @@index([code])
+  @@map("stations")
+}
+
+model Train {
+  id          String     @id @onCreate(uuid())
+  trainNumber String     @unique
+  trainName   String
+  coachName   String
+  totalSeats  Int
+  seats       Seat[]
+  route       Route?
+  schedules   Schedule[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @onCreate(now()) @onUpdate(now())
+
+  @@map("trains")
+}
+
+model Seat {
+  id         String   @id @onCreate(uuid())
+  trainId    String
+  seatNumber String
+  seatType   SeatType
+  price      Float
+  train      Train    @relation(fields: [trainId], references: [id], onDelete: Cascade)
+
+  @@unique([trainId, seatNumber])
+  @@map("seats")
+}
+
+model Route {
+  id            String         @id @onCreate(uuid())
+  trainId       String         @unique
+  train         Train          @relation(fields: [trainId], references: [id], onDelete: Cascade)
+  routeStations RouteStation[]
+
+  @@map("routes")
+}
+
+model RouteStation {
+  id                 String  @id @onCreate(uuid())
+  routeId            String
+  stationId          String
+  sequenceNumber     Int
+  arrivalTime        String?
+  departureTime      String?
+  distanceFromOrigin Float
+  route              Route   @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  station            Station @relation(fields: [stationId], references: [id], onDelete: Cascade)
+
+  @@unique([routeId, sequenceNumber])
+  @@unique([routeId, stationId])
+  @@map("route_stations")
+}
+
+model Schedule {
+  id            String         @id @onCreate(uuid())
+  trainId       String
+  departureDate DateTime
+  status        ScheduleStatus @default(ACTIVE)
+  train         Train          @relation(fields: [trainId], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @onCreate(now()) @onUpdate(now())
+
+  @@unique([trainId, departureDate])
+  @@map("schedules")
+}

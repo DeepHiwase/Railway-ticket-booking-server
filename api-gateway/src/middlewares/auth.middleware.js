@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken");
 const config = require("../configs");
-const { UnauthorizedError } = require("../utils/error");
+const { ForbiddenError, UnauthorizedError } = require("../utils/error");
 
 /**
  * Verifies the JWT access token from cookie or Authorization header,
@@ -40,6 +40,11 @@ const authenticate = (req, res, next) => {
   next();
 };
 
-module.exports = {
-  authenticate,
+const requireAdmin = (req, res, next) => {
+  if (!config.ADMIN_USER_IDS.has(req.userId)) {
+    throw new ForbiddenError("Administrator access is required");
+  }
+  next();
 };
+
+module.exports = { authenticate, requireAdmin };
