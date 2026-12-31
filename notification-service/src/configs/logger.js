@@ -9,7 +9,7 @@ const logger = winston.createLogger({
     winston.format.timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
     winston.format.errors({ stack: true }),
     winston.format.printf(({ timestamp, level, service, message, stack }) => {
-      return `${timestamp} [${level.toUpperCase()}] [${service}]: ${stack || message}`;
+      return `[${timestamp}] [${level.toUpperCase()}] [${service}]: ${stack || message}`;
     })
   ),
   transports: [new winston.transports.Console()],

@@ -1,0 +1,18 @@
+require("dotenv").config();
+
+const config = {
+  SERVICE_NAME: require("../../package.json").name,
+  PORT: Number(process.env.PORT) || 4000,
+  NODE_ENV: process.env.NODE_ENV || "development",
+  LOG_LEVEL: process.env.LOG_LEVEL || "info",
+  REDIS_URL: process.env.REDIS_URL || "redis://localhost:6379",
+  ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS || "http://localhost:3000",
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || "dev_jwt_access_secret",
+  RATE_LIMIT_WINDOW_SEC: Number(process.env.RATE_LIMIT_WINDOW_SEC) || 60,
+  RATE_LIMIT_MAX_REQUESTS: Number(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
+  USER_SERVICE_URL: process.env.USER_SERVICE_URL || "http://localhost:4001",
+  NOTIFICATION_SERVICE_URL:
+    process.env.NOTIFICATION_SERVICE_URL || "http://localhost:4002",
+};
+
+module.exports = config;
