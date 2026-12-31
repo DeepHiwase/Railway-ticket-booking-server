@@ -26,13 +26,6 @@ const generateRefreshToken = (userId) => {
 };
 
 /**
- * Verifies a JWT access token and returns its decoded payload.
- */
-const verifyAccessToken = (accessToken) => {
-  return jwt.verify(accessToken, config.JWT_ACCESS_SECRET);
-};
-
-/**
  * Verifies a JWT refresh token and returns its decoded payload.
  */
 const verifyRefreshToken = (refreshToken) => {
@@ -42,6 +35,5 @@ const verifyRefreshToken = (refreshToken) => {
 module.exports = {
   generateAccessToken,
   generateRefreshToken,
-  verifyAccessToken,
   verifyRefreshToken,
 };

@@ -1,8 +1,10 @@
-const { verifyAccessToken } = require("../utils/auth");
+const jwt = require("jsonwebtoken");
+const config = require("../configs");
 const { UnauthorizedError } = require("../utils/error");
 
 /**
- * Verifies the JWT access token from cookie or Authorization header and attaches req.userId.
+ * Verifies the JWT access token from cookie or Authorization header,
+ * and attaches the authenticated user ID for the proxy.
  */
 const authenticate = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -17,16 +19,25 @@ const authenticate = (req, res, next) => {
     throw new UnauthorizedError("Access token is missing", "UNAUTHORIZED");
   }
 
+  let payload;
   try {
-    const payload = verifyAccessToken(accessToken);
-    req.userId = payload.id;
-    next();
+    payload = jwt.verify(accessToken, config.JWT_ACCESS_SECRET, {
+      algorithms: ["HS256"],
+    });
   } catch (error) {
     throw new UnauthorizedError(
       "Invalid or expired access token",
       "UNAUTHORIZED"
     );
   }
+
+  if (typeof payload?.id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(payload.id) ||
+      !Number.isFinite(payload.exp) || payload.jti !== undefined) {
+    throw new UnauthorizedError("Invalid access token", "UNAUTHORIZED");
+  }
+
+  req.userId = payload.id;
+  next();
 };
 
 module.exports = {
